@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bug Busters</title>
-<meta name="claude:search" content="Bug Busters is a colourful debugging game for junior high coding students. Each player logs in with a nickname that keeps their own stars and points, with a top players board. Players pick the Web Woods world (HTML and CSS) or Python Pond (beginner Python), then fix one small bug per level (20 web bugs, 10 Python bugs) before a two-minute timer runs out, with stars and a live preview or console. It plays like an arcade level map with cartoon beetles and confetti.">
+<meta name="claude:search" content="Bug Busters is a colourful debugging game for junior high coding students. Each player logs in with a nickname that keeps their own stars and points, with a top players board. Players pick the Web Woods world (HTML and CSS) or Python Pond (beginner Python), then fix small bugs per level (20 web bugs, 10 Python bugs, plus a Boss Mode with 2 to 5 bugs per level) before a two-minute timer runs out, with stars and a live preview or console. It plays like an arcade level map with cartoon beetles and confetti.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -84,7 +84,10 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 .world{padding:22px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;cursor:pointer;text-align:left;width:100%}
 .world .ic{width:96px;height:96px;border-radius:20px;border:3px solid var(--line);display:grid;place-items:center}
 .world h2{font-size:32px}.world p{margin:4px 0 10px;color:var(--soft);font-weight:700}
-.bar{height:14px;border:3px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.bar{display:block;height:14px;border:3px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.bosshead{margin:34px 0 14px;display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}.bosshead h2{font-size:clamp(32px,5vw,44px);color:var(--tom);-webkit-text-stroke:2px var(--line);paint-order:stroke fill}.bosshead p{margin:0;font-weight:700;max-width:52ch}
+.world.boss{background:linear-gradient(135deg,var(--card) 70%,rgba(228,87,46,.18))}
+.bugs{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;align-items:center;font-weight:800;font-size:15px}.bugs svg{width:30px;height:30px;transition:transform .3s,opacity .3s}.bugs svg.dead{opacity:.25;transform:scaleY(.4) rotate(10deg);filter:grayscale(1)}
 .tot{margin-top:22px;font-weight:800;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:800;white-space:nowrap}
 .pill svg{width:20px;height:20px;fill:#ffb703;stroke:var(--line);stroke-width:1.5}
@@ -105,6 +108,8 @@ button[disabled]{opacity:.45;cursor:not-allowed}
   </div>
  </div>
  <div class="worlds" id="worlds"></div>
+ <div class="bosshead"><h2>Boss Mode</h2><p>Harder levels: 2 to 5 bugs hide in each one, and you get 3 minutes. Boss levels earn double points.</p></div>
+ <div class="worlds" id="bossWorlds"></div>
  <div class="tot"><span class="pill" id="totStars"></span><span class="pill" id="totScore"></span><button id="mute" type="button">Sound: on</button></div>
 </section>
 
@@ -166,7 +171,7 @@ iframe{border:0;width:100%;flex:1;min-height:300px;background:#fff}
   <span class="pill" id="hudScore"></span>
   <div class="timer" id="timer" role="timer" aria-live="off"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="var(--card)" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="40" cy="40" r="30" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="0"/></svg><b id="tLeft">2:00</b></div>
  </div>
- <div class="mission card"><svg viewBox="0 0 100 100" id="mBug" class="crawl"><use href="#bug"/></svg><div><h3 id="mTitle"></h3><p id="mStory"></p></div></div>
+ <div class="mission card"><svg viewBox="0 0 100 100" id="mBug" class="crawl"><use href="#bug"/></svg><div><h3 id="mTitle"></h3><p id="mStory"></p><div class="bugs" id="bugRow"></div></div></div>
  <div class="desk">
   <div class="pane card">
    <div class="tabs" id="tabs"></div>
@@ -525,6 +530,312 @@ print(my_name)`,
    fix:c=>c.replace('my name','my_name')}
  ]}
 };
+const F=p=>c=>p.reduce((s,[a,b])=>s.split(a).join(b),c);
+Object.assign(W,{
+ webx:{name:'Volcano Web',sub:'boss HTML & CSS levels',col:'#e4572e',lang:'web',hard:true,time:180,levels:[
+  {t:'Triple Trouble',s:"Zara's profile page is a mess. Three bugs are hiding here. Squash them all!",edit:'html',css:'',
+   html:`<!DOCTYPE html>
+<html>
+<head>
+<style>
+  h1 { color: tomato; }
+  .bio { font-size: 22px; color: navy
+</style>
+</head>
+<body>
+  <h1>Meet Zara<h1>
+  <p class="bio>She builds robots and loves maths.</p>
+</body>
+</html>`,
+   bugs:[{ok:c=>/<h1>Meet Zara<\/h1>/.test(c)},{ok:c=>/class="bio">/.test(c)},{ok:c=>/\.bio\s*\{[^}]*navy;?\s*\}/.test(c)}],
+   note:'Close the h1 with &lt;/h1&gt;, add the missing quote after bio, and close the .bio rule with }.',
+   fix:F([['Meet Zara<h1>','Meet Zara</h1>'],['class="bio>','class="bio">'],['color: navy\n','color: navy; }\n']])},
+  {t:'Shopping List Chaos',s:'Mum needs this list for the market. Three bugs broke it.',edit:'html',css:'',
+   html:`<body>
+  <h2>Shopping List</h2>
+  <ul>
+    <li>Rice</li>
+    <li>Plantain</il>
+    <li>Pepper</li>
+  <ul>
+  <p>Total items: 3</p>
+  <style>
+    ul { colour: green; font-size: 22px; }
+  </style>
+</body>`,
+   bugs:[{ok:c=>/<li>Plantain<\/li>/.test(c)},{ok:c=>/Pepper<\/li>\s*<\/ul>/.test(c)},{ok:c=>/(^|[\s{;])color\s*:\s*green/.test(c)&&!/colour/.test(c)}],
+   note:'Fix &lt;/il&gt; to &lt;/li&gt;, close the list with &lt;/ul&gt;, and spell color the CSS way.',
+   fix:F([['</il>','</li>'],['  <ul>\n  <p>','  </ul>\n  <p>'],['colour','color']])},
+  {t:'Card Catastrophe',s:'This card should be light blue, roomy and centred. The CSS has three bugs.',edit:'css',
+   html:`<body>
+  <div class="card">
+    <h1 id="title">Hello Card</h1>
+  </div>
+</body>`,
+   css:`.card {
+  background: lightblue
+  padding: 20;
+  border-radius: 12px;
+}
+
+#title {
+  font-size: 32px;
+  text-align: middle;
+}`,
+   bugs:[{ok:c=>/background\s*:\s*lightblue\s*;/.test(c)},{ok:c=>/padding\s*:\s*20px/.test(c)},{ok:c=>/text-align\s*:\s*center/.test(c)}],
+   note:'Add ; after lightblue, give padding a unit (20px), and use center instead of middle.',
+   fix:F([['lightblue\n','lightblue;\n'],['padding: 20;','padding: 20px;'],['middle','center']])},
+  {t:'Selector Swap',s:'The CSS is calling everyone by the wrong name. Match the selectors to the HTML.',edit:'css',
+   html:`<body>
+  <p id="intro">Welcome to <span>Science Club</span>!</p>
+  <div class="box">Meetings: Friday 2pm</div>
+</body>`,
+   css:`.intro {
+  color: purple;
+  font-size: 24px;
+}
+
+#box {
+  border: 3px solid black;
+  padding: 10px;
+}
+
+span {
+  background-colour: yellow;
+}`,
+   bugs:[{ok:c=>/#intro\s*\{/.test(c)},{ok:c=>/\.box\s*\{/.test(c)},{ok:c=>/background-color\s*:\s*yellow/.test(c)&&!/colour/.test(c)}],
+   note:'id uses #, class uses a dot: #intro and .box. Then spell background-color the CSS way.',
+   fix:F([['.intro','#intro'],['#box','.box'],['background-colour','background-color']])},
+  {t:'Nesting Nightmare',s:'Tags must close in the right order, like boxes inside boxes. Three bugs here.',edit:'html',css:'',
+   html:`<body>
+  <h1>My Favourite Links</h1>
+  <p><b>Important:</p></b>
+  <a href="https://scratch.mit.edu>Scratch</a>
+  <p>Have fun coding!<p>
+</body>`,
+   bugs:[{ok:c=>/<p><b>Important:<\/b><\/p>/.test(c)},{ok:c=>/href="https:\/\/scratch\.mit\.edu">/.test(c)},{ok:c=>/Have fun coding!<\/p>/.test(c)}],
+   note:'Close &lt;/b&gt; before &lt;/p&gt;, add the quote after the web address, and close the last paragraph with &lt;/p&gt;.',
+   fix:F([['Important:</p></b>','Important:</b></p>'],['mit.edu>','mit.edu">'],['coding!<p>','coding!</p>']])},
+  {t:'Table Trouble',s:'The class scoreboard table is falling apart. Find all three bugs.',edit:'html',
+   css:`table { border-collapse: collapse; font-family: sans-serif; }
+th, td { border: 2px solid #333; padding: 8px 14px; }
+th { background: gold; }`,
+   html:`<table>
+  <tr>
+    <th>Name</th>
+    <th>Score</th>
+  </tr>
+  <tr>
+    <td>Ada<td>
+    <td>95</td>
+  </tr
+  <tr>
+    <td>Tobi</td>
+    <td>88</td>
+  </tr>
+</tabel>`,
+   bugs:[{ok:c=>/<td>Ada<\/td>/.test(c)},{ok:c=>(c.match(/<\/tr>/g)||[]).length===3},{ok:c=>/<\/table>/.test(c)&&!/tabel/.test(c)}],
+   note:'Close Ada with &lt;/td&gt;, finish the &lt;/tr&gt; that is missing its &gt;, and spell &lt;/table&gt; correctly.',
+   fix:F([['Ada<td>','Ada</td>'],['</tr\n','</tr>\n'],['</tabel>','</table>']])},
+  {t:'Night Mode Meltdown',s:'This page should be dark with gold and white text. The style block is broken in three places.',edit:'html',css:'',
+   html:`<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { background: #1b1b3a; font-family: sans-serif; }
+    h1 { color: gold font-size: 48px; }
+    p { color: white; font-size: 20 px; }
+  <style>
+</head>
+<body>
+  <h1>Night Mode</h1>
+  <p>The stars are out!</p>
+</body>
+</html>`,
+   bugs:[{ok:c=>/<\/style>/.test(c)},{ok:c=>/color\s*:\s*gold\s*;/.test(c)},{ok:c=>/font-size\s*:\s*20px/.test(c)}],
+   note:'Close the style block with &lt;/style&gt;, add ; after gold, and remove the space in 20 px.',
+   fix:F([['  <style>\n</head>','  </style>\n</head>'],['gold font-size','gold; font-size'],['20 px','20px']])},
+  {t:'Four Bug Frenzy',s:'Kemi won Coder of the Week, but her badge is broken. FOUR bugs are hiding!',edit:'css',
+   html:`<body>
+  <div class="badge">Coder of the Week</div>
+  <p class="name">Kemi</p>
+</body>`,
+   css:`.badge {
+  background: orange;
+  color: white
+  padding: 12px
+  border-radius: 20px;
+}
+
+.nmae {
+  font-size: 30px;
+  font-weight: bold;
+
+p {
+  font-family: sans-serif;
+}`,
+   bugs:[{ok:c=>/color\s*:\s*white\s*;/.test(c)},{ok:c=>/padding\s*:\s*12px\s*;/.test(c)},{ok:c=>/\.name\s*\{/.test(c)},{ok:c=>(c.match(/\{/g)||[]).length===(c.match(/\}/g)||[]).length}],
+   note:'Add ; after white and after 12px, fix .nmae to .name, and close the .name rule with }.',
+   fix:F([['white\n','white;\n'],['12px\n','12px;\n'],['.nmae','.name'],['bold;\n\n','bold;\n}\n\n']])},
+  {t:'Button Bonanza',s:'This button should be blue with no border and the tip should be grey. Three bugs!',edit:'html',css:'',
+   html:`<body>
+  <button class="btn">Click me!<button>
+  <p class="tip">Buttons need styles too.</p>
+  <style>
+    .btn {
+      background: #3a86ff;
+      color: white;
+      padding: 10px 20px;
+      border: none
+      border-radius: 8px;
+    }
+    tip { color: gray; }
+  </style>
+</body>`,
+   bugs:[{ok:c=>/Click me!<\/button>/.test(c)},{ok:c=>/border\s*:\s*none\s*;/.test(c)},{ok:c=>/\.tip\s*\{/.test(c)}],
+   note:'Close the button with &lt;/button&gt;, add ; after none, and put a dot before tip.',
+   fix:F([['Click me!<button>','Click me!</button>'],['none\n','none;\n'],['    tip {','    .tip {']])},
+  {t:'Final Boss: Space Explorer',s:'The FINAL BOSS! A whole website with FIVE bugs in HTML and CSS. You have 3 minutes. Go!',edit:'html',css:'',
+   html:`<!DOCTYPE html>
+<html>
+<head>
+  <title>Space Explorer</title>
+  <style>
+    body { background: black; color: white; font-family: sans-serif; }
+    .planet { colour: orange; font-size: 24px; }
+    #rocket { background: crimson; width: 200; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Space Explorer<h1>
+  <p class="planet>Mars is the red planet.</p>
+  <div id="rocket">Rocket ready!</div>
+  <ul>
+    <li>Mercury</li>
+    <li>Venus</il>
+  </ul>
+</body>
+</html>`,
+   bugs:[{ok:c=>/(^|[\s{;])color\s*:\s*orange/.test(c)&&!/colour/.test(c)},{ok:c=>/width\s*:\s*200px/.test(c)},{ok:c=>/<h1>Space Explorer<\/h1>/.test(c)},{ok:c=>/class="planet">/.test(c)},{ok:c=>/<li>Venus<\/li>/.test(c)}],
+   note:'colour → color, 200 → 200px, close the h1, add the quote after planet, and fix &lt;/il&gt;.',
+   fix:F([['colour','color'],['width: 200;','width: 200px;'],['Explorer<h1>','Explorer</h1>'],['class="planet>','class="planet">'],['</il>','</li>']])}
+ ]},
+ pyx:{name:'Python Peaks',sub:'boss Python levels',col:'#7b2cbf',lang:'py',hard:true,time:180,levels:[
+  {t:'Greeting Machine',s:'Three bugs broke the coding club greeter. Python only shows ONE error at a time, so fix, run, repeat!',
+   code:`name = "Zara"
+Print("Hello, " + nmae)
+print("Welcome to coding club!)`,
+   bugs:[{ok:c=>/print\(\s*"Welcome to coding club!"\s*\)/.test(c),err:'SyntaxError: unterminated string literal (detected at line 3)'},
+    {ok:c=>!/Print\(/.test(c),err:"NameError: name 'Print' is not defined. Did you mean: 'print'?"},
+    {ok:c=>/\+\s*name\s*\)/.test(c)&&!/nmae/.test(c),err:"NameError: name 'nmae' is not defined. Did you mean: 'name'?"}],
+   out:'Hello, Zara\nWelcome to coding club!',note:'Close the quote on line 3, make Print lowercase, and fix nmae to name.',
+   fix:F([['club!)','club!")'],['Print(','print('],['nmae','name']])},
+  {t:'Weather Report',s:'Hot or cool? The if-else is broken in three places.',
+   code:`temp = 30
+if temp > 25
+    print("It's hot!")
+else
+print("It's cool.")`,
+   bugs:[{ok:c=>/if\s+temp\s*>\s*25\s*:/.test(c),err:"SyntaxError: expected ':'  (line 2)"},
+    {ok:c=>/else\s*:/.test(c),err:"SyntaxError: expected ':'  (line 4)"},
+    {ok:c=>/else\s*:\s*\n[ \t]+print/.test(c),err:"IndentationError: expected an indented block after 'else' statement on line 4"}],
+   out:"It's hot!",note:'Add : after the if line and after else, then indent the last print.',
+   fix:F([['25\n','25:\n'],['else\n','else:\n'],['\nprint("It\'s cool.")','\n    print("It\'s cool.")']])},
+  {t:'Count to Five',s:'This loop should print 1, 2, 3, 4, 5. It has two errors AND one sneaky logic bug.',
+   code:`for i in range(1, 5)
+print(i)`,
+   bugs:[{ok:c=>/range\([^)]*\)\s*:/.test(c),err:"SyntaxError: expected ':'"},
+    {ok:c=>/:\s*\n[ \t]+print\(\s*i\s*\)/.test(c),err:"IndentationError: expected an indented block after 'for' statement on line 1"},
+    {ok:c=>/range\(\s*1\s*,\s*6\s*\)/.test(c),wrong:'1\n2\n3\n4',tip:'Only 4 numbers! range() stops BEFORE its last number.'}],
+   out:'1\n2\n3\n4\n5',note:'Add : after range(...), indent print(i), and use range(1, 6) because range stops before the end number.',
+   fix:F([['range(1, 5)\n','range(1, 6):\n'],['\nprint(i)','\n    print(i)']])},
+  {t:'Shop Total',s:'3 books cost 50 naira each, so the total should be 150. Python thinks otherwise!',
+   code:`price = "50"
+quantity = 3
+total = price * quantity
+print("Total: " + total)`,
+   bugs:[{ok:c=>/price\s*=\s*50\b/.test(c),wrong:'Total: 505050',tip:'"50" in quotes is TEXT. Text times 3 just repeats it!'},
+    {ok:c=>/str\(\s*total\s*\)|print\(\s*"Total: "\s*,\s*total\s*\)|f"Total: \{total\}"/.test(c),err:'TypeError: can only concatenate str (not "int") to str'}],
+   out:'Total: 150',note:'Remove the quotes so price = 50, then use str(total) inside the print.',
+   fix:F([['price = "50"','price = 50'],['+ total)','+ str(total))']])},
+  {t:'Rainbow List',s:'Print the LAST colour, then how many colours there are. Three bugs!',
+   code:`colours = ["red", "green", "blue"
+print(colours[3])
+print(len(colors))`,
+   bugs:[{ok:c=>/"blue"\s*\]/.test(c),err:"SyntaxError: '[' was never closed"},
+    {ok:c=>/print\(\s*colours\[\s*(2|-1)\s*\]\s*\)/.test(c),err:'IndexError: list index out of range'},
+    {ok:c=>/len\(\s*colours\s*\)/.test(c),err:"NameError: name 'colors' is not defined. Did you mean: 'colours'?"}],
+   out:'blue\n3',note:'Close the list with ], lists start counting at 0 so blue is colours[2], and spell colours the same way on line 3.',
+   fix:F([['"blue"\n','"blue"]\n'],['colours[3]','colours[2]'],['len(colors)','len(colours)']])},
+  {t:'Even or Odd?',s:'7 is odd. This checker has three bugs before it can say so.',
+   code:`number = 7
+if numbr % 2 = 0:
+    print("Even")
+else:
+print("Odd")`,
+   bugs:[{ok:c=>/%\s*2\s*==\s*0/.test(c),err:"SyntaxError: invalid syntax. Maybe you meant '==' instead of '='?"},
+    {ok:c=>/else\s*:\s*\n[ \t]+print\(\s*"Odd"\s*\)/.test(c),err:"IndentationError: expected an indented block after 'else' statement on line 4"},
+    {ok:c=>/if\s+number\s*%/.test(c)&&!/numbr/.test(c),err:"NameError: name 'numbr' is not defined. Did you mean: 'number'?"}],
+   out:'Odd',note:'Use == to compare, indent print("Odd"), and fix numbr to number.',
+   fix:F([['% 2 = 0','% 2 == 0'],['\nprint("Odd")','\n    print("Odd")'],['numbr','number']])},
+  {t:'Function Fiasco',s:'One function, three friends to greet, three bugs to squash.',
+   code:`def greet(name)
+    print("Hi " + name + "!")
+
+greet("Ada")
+greet(Tobi)
+Greet("Kemi")`,
+   bugs:[{ok:c=>/def\s+greet\(\s*name\s*\)\s*:/.test(c),err:"SyntaxError: expected ':'"},
+    {ok:c=>/greet\(\s*["']Tobi["']\s*\)/.test(c),err:"NameError: name 'Tobi' is not defined"},
+    {ok:c=>/^greet\(\s*["']Kemi["']\s*\)/m.test(c)&&!/Greet/.test(c),err:"NameError: name 'Greet' is not defined. Did you mean: 'greet'?"}],
+   out:'Hi Ada!\nHi Tobi!\nHi Kemi!',note:'Add : after def greet(name), put quotes around "Tobi", and make Greet lowercase.',
+   fix:F([['greet(name)\n','greet(name):\n'],['greet(Tobi)','greet("Tobi")'],['Greet(','greet(']])},
+  {t:'Countdown to Launch',s:'3... 2... 1... Blast off! But this rocket has three bugs, and one of them never lets it stop.',
+   code:`count = 3
+while count > 0:
+  print(count)
+    count = count + 1
+print("Blast off!)`,
+   bugs:[{ok:c=>/print\(\s*"Blast off!"\s*\)/.test(c),err:'SyntaxError: unterminated string literal (detected at line 5)'},
+    {ok:c=>/while count > 0:\n([ \t]+)print\(count\)\n\1count/.test(c),err:'IndentationError: unexpected indent'},
+    {ok:c=>/count\s*=\s*count\s*-\s*1|count\s*-=\s*1/.test(c),wrong:'3\n4\n5\n6\n7\n8\n9\n...',tip:'It never stops! count goes UP, so it is always more than 0.'}],
+   out:'3\n2\n1\nBlast off!',note:'Close the quote on the last line, line up the two lines inside the loop, and change + 1 to - 1.',
+   fix:F([['off!)','off!")'],['  print(count)\n    count = count + 1','    print(count)\n    count = count - 1']])},
+  {t:'Grade Calculator',s:'A score of 85 should get Grade B. Three bugs stand in the way.',
+   code:`score = "85"
+if score >= 90:
+    print("Grade A")
+elif score >= 80
+    print("Grade B")
+else if score >= 70:
+    print("Grade C")
+else:
+    print("Keep trying!")`,
+   bugs:[{ok:c=>/elif\s+score\s*>=\s*80\s*:/.test(c),err:"SyntaxError: expected ':'  (line 4)"},
+    {ok:c=>!/else\s+if/.test(c)&&/elif\s+score\s*>=\s*70\s*:/.test(c),err:'SyntaxError: expected \':\'  (line 6)  Python says elif, not else if!'},
+    {ok:c=>/score\s*=\s*85\b/.test(c),err:"TypeError: '>=' not supported between instances of 'str' and 'int'"}],
+   out:'Grade B',note:'Add : after elif score >= 80, change else if to elif, and remove the quotes around 85.',
+   fix:F([['>= 80\n','>= 80:\n'],['else if','elif'],['"85"','85']])},
+  {t:'Final Boss: Pocket Money',s:'The FINAL BOSS! Add up 3 weeks of pocket money and cheer if it is over 2000. FOUR bugs!',
+   code:`savings = 0
+weeks = [500, 1000, 750]
+
+for money in weeks
+    savings = savings + mony
+
+print("You saved: " + savings)
+if savings > 2000:
+print("Great job!")`,
+   bugs:[{ok:c=>/for\s+money\s+in\s+weeks\s*:/.test(c),err:"SyntaxError: expected ':'  (line 4)"},
+    {ok:c=>/if\s+savings\s*>\s*2000\s*:\s*\n[ \t]+print/.test(c),err:"IndentationError: expected an indented block after 'if' statement on line 8"},
+    {ok:c=>/savings\s*\+\s*money\b/.test(c)&&!/mony/.test(c),err:"NameError: name 'mony' is not defined. Did you mean: 'money'?"},
+    {ok:c=>/str\(\s*savings\s*\)|print\(\s*"You saved: "\s*,\s*savings\s*\)|f"You saved: \{savings\}"/.test(c),err:'TypeError: can only concatenate str (not "int") to str'}],
+   out:'You saved: 2250\nGreat job!',note:'Add : after the for line, indent the last print, fix mony to money, and use str(savings).',
+   fix:F([['in weeks\n','in weeks:\n'],['\nprint("Great job!")','\n    print("Great job!")'],['mony','money'],['+ savings)','+ str(savings))']])}
+ ]}
+});
+for(const w of Object.values(W))for(const l of w.levels)if(l.bugs)l.ok=c=>l.bugs.every(b=>b.ok(c));
+
 const $=id=>document.getElementById(id);
 const KEY='bugbusters_players_v2';
 let P={};try{P=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){P={}}
@@ -533,7 +844,7 @@ let S=fresh('');
 let fdb=null,cloud=[];
 const norm=(a,n)=>Array.from({length:n},(_,i)=>+(a&&a[i])||0);
 const keyOf=n=>n.toLowerCase().replace(/[^a-z0-9 _-]/g,'').trim();
-const tidy=p=>({name:String(p.name||'').slice(0,16),prog:{web:norm(p.prog&&p.prog.web,20),py:norm(p.prog&&p.prog.py,10)},score:Math.max(0,Math.round(+p.score||0)),mute:!!p.mute,last:Date.now()});
+const tidy=p=>({name:String(p.name||'').slice(0,16),prog:Object.fromEntries(Object.keys(W).map(k=>[k,norm(p.prog&&p.prog[k],W[k].levels.length)])),score:Math.max(0,Math.round(+p.score||0)),mute:!!p.mute,last:Date.now()});
 const save=()=>{if(!S.name)return;S=tidy(S);const k=keyOf(S.name);P[k]=S;try{localStorage.setItem(KEY,JSON.stringify(P));localStorage.setItem('bugbusters_current_v2',k)}catch(e){}
  if(fdb)fdb.collection('players').doc(k).set(S).catch(()=>net('Offline: points saved on this device only',true))};
 function net(t,bad){$('net').textContent=t;$('net').style.color=bad?'var(--tom)':'var(--ok)'}
@@ -544,7 +855,7 @@ async function login(n){n=n.trim().replace(/\s+/g,' ');const k=keyOf(n);
  S=tidy(p||fresh(n));if(!p)S.name=n;save();renderHome();show('home')}
 function logout(){clearInterval(timer);try{localStorage.removeItem('bugbusters_current_v2')}catch(e){}S=fresh('');$('nick').value='';renderBoard();show('login');setTimeout(()=>$('nick').focus(),50)}
 function renderBoard(){const list=(fdb?cloud:Object.values(P)).slice().sort((a,b)=>b.score-a.score);
- $('board').innerHTML=list.length?list.slice(0,10).map((p,i)=>{const st=[...(p.prog&&p.prog.web||[]),...(p.prog&&p.prog.py||[])].reduce((a,b)=>a+(+b||0),0);
+ $('board').innerHTML=list.length?list.slice(0,10).map((p,i)=>{const st=Object.values(p.prog||{}).flat().reduce((a,b)=>a+(+b||0),0);
   return `<li><button type="button" data-nick="${esc(String(p.name))}"><span class="rk">${i+1}</span><span class="nmx">${esc(String(p.name))}</span><span class="pt">${+p.score||0} pts · ${st}★</span></button></li>`}).join(''):'<li class="empty">No players yet. Be the first!</li>'}
 const loadJS=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 async function initCloud(){const c=window.BB_FIREBASE;if(!c||!c.apiKey){net('Saved on this device only',true);return}
@@ -553,7 +864,7 @@ async function initCloud(){const c=window.BB_FIREBASE;if(!c||!c.apiKey){net('Sav
   firebase.initializeApp(c);fdb=firebase.firestore();
   fdb.collection('players').orderBy('score','desc').limit(10).onSnapshot(q=>{cloud=q.docs.map(d=>d.data());renderBoard();net('Online: scores shared on every device')},()=>net('Could not reach the score server',true));
  }catch(e){fdb=null;net('Offline: saved on this device only',true)}}
-let cur=null,left=T,timer=null,hints=0,solved=false,showedFix=false,actx=null;
+let LIM=T,cur=null,left=T,timer=null,hints=0,solved=false,showedFix=false,actx=null;
 const starRow=(n,max=3)=>'<span class="stars">'+Array.from({length:max},(_,i)=>`<svg class="${i<n?'on':''}"><use href="#star"/></svg>`).join('')+'</span>';
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function beep(notes){if(S.mute)return;try{actx=actx||new AudioContext();notes.forEach(([f,d,t])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+d);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+d)})}catch(e){}}
@@ -561,30 +872,33 @@ const sWin=()=>beep([[523,.15,0],[659,.15,.12],[784,.15,.24],[1047,.3,.36]]),sBa
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
 function renderHome(){
  $('who').textContent='Player: '+S.name;
- $('worlds').innerHTML=Object.entries(W).map(([k,w])=>{const d=w.levels.filter((_,i)=>S.prog[k][i]>0).length;
-  return `<button class="world card" data-w="${k}" type="button"><span class="ic" style="background:${w.col}"><svg viewBox="0 0 100 100" width="76" height="76" style="color:#ffd23f"><use href="#bug"/></svg></span><span><h2>${w.name}</h2><p>${w.levels.length} ${w.sub} · ${d} of ${w.levels.length} bugs squashed</p><span class="bar"><i style="width:${d/w.levels.length*100}%"></i></span></span></button>`}).join('');
- const st=[...S.prog.web,...S.prog.py].reduce((a,b)=>a+(b||0),0);
- $('totStars').innerHTML=`<svg><use href="#star"/></svg> ${st} of ${(W.web.levels.length+W.py.levels.length)*3} stars`;
+ const card=([k,w])=>{const d=w.levels.filter((_,i)=>S.prog[k][i]>0).length;
+  return `<button class="world card${w.hard?' boss':''}" data-w="${k}" type="button"><span class="ic" style="background:${w.col}"><svg viewBox="0 0 100 100" width="76" height="76" style="color:#ffd23f"><use href="#bug"/></svg></span><span><h2>${w.name}</h2><p>${w.levels.length} ${w.sub}${w.hard?' · 2–5 bugs each · 3 min':''} · ${d} of ${w.levels.length} cleared</p><span class="bar"><i style="width:${d/w.levels.length*100}%"></i></span></span></button>`};
+ const E=Object.entries(W);
+ $('worlds').innerHTML=E.filter(([,w])=>!w.hard).map(card).join('');
+ $('bossWorlds').innerHTML=E.filter(([,w])=>w.hard).map(card).join('');
+ const st=Object.values(S.prog).flat().reduce((a,b)=>a+(b||0),0);
+ $('totStars').innerHTML=`<svg><use href="#star"/></svg> ${st} of ${E.reduce((a,[,w])=>a+w.levels.length,0)*3} stars`;
  $('totScore').textContent=`Score: ${S.score}`;
  $('mute').textContent='Sound: '+(S.mute?'off':'on');
 }
 function openWorld(k){
  cur={w:k};const w=W[k];$('mapTitle').textContent=w.name;$('mapTitle').style.color=w.col;
  $('path').innerHTML=w.levels.map((l,i)=>{const st=S.prog[k][i]||0,open=true;
-  return `<button class="node card ${st?'done':''}" data-i="${i}" type="button" ${open?'':'disabled'}><svg class="b" viewBox="0 0 100 100" style="color:${w.col}"><use href="#bug"/></svg><span class="n">Bug ${i+1}${st?' ✓':''}</span><small>${l.t}</small>${open?starRow(st):'<span class="lock">Locked</span>'}</button>`}).join('');
+  return `<button class="node card ${st?'done':''}" data-i="${i}" type="button" ${open?'':'disabled'}><svg class="b" viewBox="0 0 100 100" style="color:${w.col}"><use href="#bug"/></svg><span class="n">${w.hard?'Level':'Bug'} ${i+1}${st?' ✓':''}</span>${l.bugs?`<small><b>${l.bugs.length} bugs</b></small>`:''}<small>${l.t}</small>${open?starRow(st):'<span class="lock">Locked</span>'}</button>`}).join('');
  show('map');
 }
 function lines(){const n=$('code').value.split('\n').length;$('gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}
 function startLevel(i){
- const w=W[cur.w],l=w.levels[i];cur.i=i;hints=0;solved=false;showedFix=false;left=T;
- $('lvlName').textContent=`${w.name} · Bug ${i+1} of ${w.levels.length}`;
+ const w=W[cur.w],l=w.levels[i];cur.i=i;hints=0;solved=false;showedFix=false;LIM=w.time||T;left=LIM;
+ $('lvlName').textContent=`${w.name} · Level ${i+1} of ${w.levels.length}`;bugRow(l.bugs?l.bugs.map(()=>false):null);
  $('mTitle').textContent=l.t;$('mStory').textContent=l.s;$('mBug').style.color=w.col;$('mBug').classList.remove('squash');
  $('hintBox').classList.remove('on');
  const web=w.lang==='web';
  $('prev').style.display=web?'block':'none';$('con').style.display=web?'none':'block';
  $('outLabel').textContent=web?'Live preview':'Python console';$('outNote').textContent=web?'updates as you type':'';
  if(web){const f=l.edit==='html'?'index.html':'style.css',o=l.edit==='html'?'style.css':'index.html';
-  $('tabs').innerHTML=`<span class="tab on">${f}</span><span class="tab ro">${o}</span>`;$('code').value=l.edit==='html'?l.html:l.css;$('ro').textContent=l.edit==='html'?l.css:l.html;$('ro').style.display='block';}
+  const other=l.edit==='html'?l.css:l.html;$('tabs').innerHTML=`<span class="tab on">${f}</span>`+(other?`<span class="tab ro">${o}</span>`:'');$('code').value=l.edit==='html'?l.html:l.css;$('ro').textContent=other;$('ro').style.display=other?'block':'none';}
  else{$('tabs').innerHTML='<span class="tab on">main.py</span>';$('code').value=l.code;$('ro').style.display='none';
   $('con').innerHTML='<span class="tip">&gt;&gt;&gt; Press Run &amp; check to run your code</span>';}
  lines();preview();hud();show('play');
@@ -593,7 +907,7 @@ function startLevel(i){
 }
 function hud(){$('hudScore').textContent='Score: '+S.score}
 function tickDraw(){const m=Math.floor(left/60),s=left%60;$('tLeft').textContent=`${m}:${String(s).padStart(2,'0')}`;
- $('ring').style.strokeDashoffset=188.5*(1-left/T);$('ring').style.stroke=left<=30?'var(--tom)':left<=60?'#ffb703':'var(--ok)';$('timer').classList.toggle('warn',left<=10&&left>0)}
+ $('ring').style.strokeDashoffset=188.5*(1-left/LIM);$('ring').style.stroke=left<=30?'var(--tom)':left<=60?'#ffb703':'var(--ok)';$('timer').classList.toggle('warn',left<=10&&left>0)}
 function tick(){if(solved||showedFix)return;left--;tickDraw();if(left<=10&&left>0)beep([[660,.06,0]]);if(left<=0){clearInterval(timer);sBad();timeUp()}}
 function preview(){
  const w=W[cur.w],l=w.levels[cur.i];if(w.lang!=='web')return;
@@ -601,25 +915,32 @@ function preview(){
  const st=useCss?`<style>${css}</style>`:'';
  $('prev').srcdoc=/<\/head>/i.test(html)?html.replace(/<\/head>/i,st+'</head>'):st+html;
 }
+function bugRow(st){const el=$('bugRow');if(!st){el.innerHTML='';return}const n=st.filter(x=>!x).length;
+ el.innerHTML=st.map(d=>`<svg viewBox="0 0 100 100" class="${d?'dead':''}" style="color:${W[cur.w].col}"><use href="#bug"/></svg>`).join('')+`<span>${n?n+' of '+st.length+' bugs still hiding':'All bugs squashed!'}</span>`}
 function run(){
  const w=W[cur.w],l=w.levels[cur.i],c=$('code').value,good=l.ok(c);
- if(w.lang==='py'){$('con').innerHTML=`<span class="tip">&gt;&gt;&gt; python main.py</span>\n`+(good?esc(l.out):`<span class="err">${esc(l.err)}</span>\n\n<span class="tip">The bug is still hiding. Read the error, it is a clue!</span>`)}
+ if(l.bugs)bugRow(l.bugs.map(b=>b.ok(c)));
+ if(w.lang==='py'){let body;
+  if(good)body=esc(l.out);
+  else if(l.bugs){const b=l.bugs.find(b=>!b.ok(c));body=b.wrong?`${esc(b.wrong)}\n\n<span class="err">That output is wrong!</span> <span class="tip">${esc(b.tip)}</span>`:`<span class="err">${esc(b.err)}</span>\n\n<span class="tip">Python stops at the first error it finds. Fix it, then run again.</span>`}
+  else body=`<span class="err">${esc(l.err)}</span>\n\n<span class="tip">The bug is still hiding. Read the error, it is a clue!</span>`;
+  $('con').innerHTML=`<span class="tip">&gt;&gt;&gt; python main.py</span>\n`+body}
  else preview();
  if(good)win();else{sBad();if(w.lang==='web'){$('outNote').textContent='Not fixed yet, keep looking!';setTimeout(()=>$('outNote').textContent='updates as you type',2200)}}
 }
 function win(){
  if(solved)return;solved=true;clearInterval(timer);
- const w=W[cur.w],stars=showedFix?1:Math.max(1,3-hints)-(left<20&&!showedFix&&hints<2?1:0),pts=showedFix?10:100+left-hints*20;
+ const w=W[cur.w],stars=showedFix?1:Math.max(1,3-hints)-(left<20&&!showedFix&&hints<2?1:0),pts=showedFix?10:(100+left-hints*20)*(w.hard?2:1);
  S.prog[cur.w][cur.i]=Math.max(S.prog[cur.w][cur.i]||0,Math.max(1,stars));S.score+=pts;save();hud();
  $('mBug').classList.add('squash');sWin();confetti();
  const last=cur.i===w.levels.length-1,allDone=w.levels.every((_,j)=>S.prog[cur.w][j]>0);
  const msg=['Nice squash','Bug busted','Brilliant debugging','You are on fire','Super sleuth','Code hero'][cur.i%6];
- modal(`<svg class="b squash" viewBox="0 0 100 100" style="color:${w.col}"><use href="#bug"/></svg><h2>${msg}${S.name?', '+esc(S.name):''}!</h2>${starRow(Math.max(1,stars))}<p>+${pts} points · ${T-left} seconds</p>${allDone?`<p>You cleared all of ${w.name}!</p>`:''}`,
+ modal(`<svg class="b squash" viewBox="0 0 100 100" style="color:${w.col}"><use href="#bug"/></svg><h2>${msg}${S.name?', '+esc(S.name):''}!</h2>${starRow(Math.max(1,stars))}<p>+${pts} points · ${LIM-left} seconds</p>${allDone?`<p>You cleared all of ${w.name}!</p>`:''}`,
   [last?['Back to worlds',()=>{renderHome();show('home')}]:['Next bug ▶',()=>startLevel(cur.i+1)],['Level map',()=>openWorld(cur.w)]]);
 }
 function timeUp(){
  modal(`<svg class="b" viewBox="0 0 100 100" style="color:${W[cur.w].col}"><use href="#bug"/></svg><h2>Time's up!</h2><p>The bug got away this time. Want another go, or shall we show you the fix?</p>`,
-  [['Try again',()=>{left=T;tickDraw();clearInterval(timer);timer=setInterval(tick,1000)}],['Show me the fix',()=>{showedFix=true;const l=W[cur.w].levels[cur.i];$('code').value=l.fix($('code').value);lines();preview();showHint(`Here is the fix: ${l.hints[2]} Now press <b>Run &amp; check</b> to squash it.`)}]]);
+  [['Try again',()=>{left=LIM;tickDraw();clearInterval(timer);timer=setInterval(tick,1000)}],['Show me the fix',()=>{showedFix=true;const l=W[cur.w].levels[cur.i];$('code').value=l.fix($('code').value);lines();preview();showHint(`Here is the fix: ${l.note||l.hints[2]} Now press <b>Run &amp; check</b> to squash it.`)}]]);
 }
 function showHint(h){$('hintBox').innerHTML=h;$('hintBox').classList.remove('on');void $('hintBox').offsetWidth;$('hintBox').classList.add('on')}
 function hint(){const l=W[cur.w].levels[cur.i];if(hints>=3||solved)return;hints++;sHint();
@@ -628,7 +949,7 @@ function modal(html,btns){$('mbox').innerHTML=html+'<div class="row">'+btns.map(
  $('modal').classList.add('on');$('mbox').querySelectorAll('button').forEach(el=>el.onclick=()=>{$('modal').classList.remove('on');btns[+el.dataset.b][1]()});$('mbox').querySelector('button').focus()}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cs=['#ff5d5d','#ffd23f','#3a86ff','#20b486','#ff7b29','#fff'];
  $('conf').innerHTML=Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${cs[Math.random()*6|0]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s"></i>`).join('');setTimeout(()=>$('conf').innerHTML='',4000)}
-$('worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)openWorld(b.dataset.w)});
+for(const id of ['worlds','bossWorlds'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)openWorld(b.dataset.w)});
 $('path').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled)startLevel(+b.dataset.i)});
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();login($('nick').value)});
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-nick]');if(b)login(b.dataset.nick)});
